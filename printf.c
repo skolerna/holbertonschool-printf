@@ -17,8 +17,8 @@ int _printf(const char *format, ...)
 	int count = 0;
 	int result;
 	char spec[2]; /* Tableau pour stocker le specificateur */
-	va_list args; /* Déclare la liste d'arguments */
-	int (*function)(va_list); /* Pointeur vers la fonction choisie */
+	va_list args; /* Liste permettant de parcourir les arguments variadiques */
+	int (*function)(va_list *); /* Pointeur vers la fonction choisie. va_list * = pointeur vers la liste d'arguments */
 
 	/* Vérifie que format n'est pas NULL*/
 	/* Si NULL renvoie -1 pour éviter un seg fault*/
@@ -36,39 +36,33 @@ int _printf(const char *format, ...)
 		{
 			/* Vérifie qu'un caractère existe après le % */
 			if (format[i + 1] != '\0')
-			{
-				/* Recupere le specificateur dans une chaine */
+			{	/* Recupere le specificateur dans une chaine */
 				spec[0] = format[i + 1];
 				spec[1] = '\0';
 				/* Recupere la fonction choisie par switch.c */
 				function = get_form_funct(spec);
-			
-			if (function = NULL) 
+			}
+
+			if (format[i + 1] == '\0' || function == NULL) 
 			{	va_end(args);
 				return(-1);
 			}
 
-			result = function(args);/* Nombre de caractères affichés par la fonction*/
+			result = function(&args);/* Nombre de caractères affichés par la fonction*/
 
-			if (result = -1)
-			{
-				va_end(args);
+			if (result == -1) 
+			{	va_end(args);
 				return(-1);
 			}
 			/* Ajoute les caracteres affiches au compteur */
 			count += result; 
 			i++;
-
-			else
-			{
-				/* Gérer le % en fin de chaîne pour pas appeler switch.c */
-			}
 		}
 		else
 		{
 			/* Vérifie si write dans _putchar a rencontré une erreur d'écriture */
 			if (_putchar(format[i]) == -1)
-			{
+			{	va_end(args);
 				return (-1);
 			}
 
