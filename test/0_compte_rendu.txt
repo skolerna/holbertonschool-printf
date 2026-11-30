@@ -26,3 +26,12 @@ Vendredi 27 aprem :
 - suppression du %% dans le printf (fait par la switch)
 - grande avancé sur print_spec
 - explication et discution sur la comparaison de la switch
+
+lundi 30 matin
+- ajout de #include <string.h> dans le switch pour la fonction string comparator
+- ajout proto de la switch dans le main.h
+- recherche et ajout sur la fonction printf :
+	- switch :
+		- tableau spécificateur
+		- récupèrer les fonctions via switch
+	- nombre de caractères à imprimer

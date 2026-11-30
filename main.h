@@ -22,4 +22,7 @@ int form_percent(va_list args);
 int _printf(const char *format, ...);
 int _putchar(char c);
 
+/*switch*/
+int (*get_form_funct(char *s))(va_list args);
+
 #endif
