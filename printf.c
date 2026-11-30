@@ -15,7 +15,10 @@ int _printf(const char *format, ...)
 	/*initialise le count pour compter le nombre de caractères*/
 	int i = 0;
 	int count = 0;
+	int result;
+	char spec[2]; /* Tableau pour stocker le specificateur */
 	va_list args; /* Déclare la liste d'arguments */
+	int (*function)(va_list); /* Pointeur vers la fonction choisie */
 
 	/* Vérifie que format n'est pas NULL*/
 	/* Si NULL renvoie -1 pour éviter un seg fault*/
@@ -34,8 +37,28 @@ int _printf(const char *format, ...)
 			/* Vérifie qu'un caractère existe après le % */
 			if (format[i + 1] != '\0')
 			{
-					/* Test switch.c */
+				/* Recupere le specificateur dans une chaine */
+				spec[0] = format[i + 1];
+				spec[1] = '\0';
+				/* Recupere la fonction choisie par switch.c */
+				function = get_form_funct(spec);
+			
+			if (function = NULL) 
+			{	va_end(args);
+				return(-1);
 			}
+
+			result = function(args);/* Nombre de caractères affichés par la fonction*/
+
+			if (result = -1)
+			{
+				va_end(args);
+				return(-1);
+			}
+			/* Ajoute les caracteres affiches au compteur */
+			count += result; 
+			i++;
+
 			else
 			{
 				/* Gérer le % en fin de chaîne pour pas appeler switch.c */
