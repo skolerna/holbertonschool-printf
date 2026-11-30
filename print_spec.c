@@ -7,11 +7,11 @@
  *
  * Return: 1 si le caractere est affiche, -1 en cas d'erreur
  */
-int form_char(va_list args)
+int form_char(va_list *args)
 {
 	int c;
 	/* Recupere le prochain argument sous forme d'un int */
-	c = va_arg(args, int);
+	c = va_arg(*args, int);
 	/* Affiche le caractere et verifie les erreurs d'ecriture */
 	if (_putchar(c) == -1)
 		return (-1);
@@ -25,12 +25,12 @@ int form_char(va_list args)
  *
  * Return: nombre de carcatères affichés, -1 en cas d'erreur
  */
-int form_string(va_list args)
+int form_string(va_list *args)
 {
 	char *str; /* Pointeur vers la chaine de caracteres a afficher */
 	int i = 0;
 	/* Recupere le pointeur vers la chaine a afficher */
-	str = va_arg(args, char *);
+	str = va_arg(*args, char *);
 	/* Si str est NULL, utilise "(null)" a la place */
 	if (str == NULL)
 		str = "(null)";
@@ -47,14 +47,13 @@ int form_string(va_list args)
 	return (i);
 }
 
-
 /**
  * form_percent - affiche le caractere pourcentage
  * @args: liste des arguments pas utilisée
  *
  * Return: 1 si le pourcentage est affiché, -1 si erreur
  */
-int form_percent(va_list args __attribute__((unused)))
+int form_percent(va_list *args __attribute__((unused)))
 {
 	/* Affiche un pourcentage et verifie les erreurs */
 	if (_putchar('%') == -1)
