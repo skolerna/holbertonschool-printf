@@ -1,6 +1,7 @@
 #include "main.h"
 #include<stdio.h>
 #include <stdarg.h>
+#include <string.h> /* for string comparator*/
 
 /**
 * get_form_funct - allows for selecting the appropriate function
