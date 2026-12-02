@@ -4,75 +4,95 @@
 #include <stdio.h>
 
 /**
- * _printf - create our own printf
- * @format: character string
+ * call_spec - find and call the specifier function
+ * @specifier: character after %
+ * @args: pointer to the argument list
  *
- * Return: the number of characters printed
+ * Return: printed characters, or -1 on error
+ */
+int call_spec(char specifier, va_list *args)
+{
+	char spec[2];
+	int (*function)(va_list *);
+
+	/* Store the specifier as a string */
+	spec[0] = specifier;
+	spec[1] = '\0';
+
+	/*Find the matching function*/
+	function = get_form_funct(spec);
+
+	/* Check if the function exists */
+	if (function == NULL)
+		return (-1);
+	/* Call the selected function */
+	return (function(args));
+}
+
+/**
+ * _printf - create our own printf
+ * @format: format string
+ *
+ * Return: number of printed characters
  */
 int _printf(const char *format, ...)
 {
-	/*initialise le i pour se déplacer dans la chaine de caractère format*/
-	/*initialise le count pour compter le nombre de caractères*/
+	/* Index to read the format string */
+	/* Counter for printed characters */
 	int i = 0;
 	int count = 0;
 	int result;
-	char spec[2]; /* Tableau pour stocker le specificateur */
-	va_list args; /* Liste permettant de parcourir les arguments variadiques */
-	int (*function)(va_list *); /* Pointeur vers la fonction choisie. va_list * = pointeur vers la liste d'arguments */
+	va_list args; /* List of variable arguments */
 
-	/* Vérifie que format n'est pas NULL*/
-	/* Si NULL renvoie -1 pour éviter un seg fault*/
+	/* Check if format is NULL */
+	/* Return -1 to avoid a segfault */
 	if (format == NULL)
 		return (-1);
 
-	/* initialise le parcours des arguments */
+	/* Start reading variable arguments */
 	va_start(args, format);
 
-	/* Parcourt format jusqu'au caractère de fin '\0'*/
+	/* Read format until '\0' */
 	while (format[i] != '\0')
 	{
-		/* Vérifie si le caractère actuel est un % */
+		/* Check if the character is % */
 		if (format[i] == '%')
 		{
-			/* Vérifie qu'un caractère existe après le % */
-			if (format[i + 1] != '\0')
-			{	/* Recupere le specificateur dans une chaine */
-				spec[0] = format[i + 1];
-				spec[1] = '\0';
-				/* Recupere la fonction choisie par switch.c */
-				function = get_form_funct(spec);
+			/* Check if a character follows % */
+			if (format[i + 1] == '\0')
+			{
+				va_end(args);
+				return (-1);
 			}
 
-			if (format[i + 1] == '\0' || function == NULL) 
-			{	va_end(args);
-				return(-1);
-			}
+			/* Call the specifier function and get the result */
+			result = call_spec(format[i + 1], &args);
 
-			result = function(&args);/* Nombre de caractères affichés par la fonction*/
-
-			if (result == -1) 
-			{	va_end(args);
-				return(-1);
+			if (result == -1)
+			{
+				va_end(args);
+				return (-1);
 			}
-			/* Ajoute les caracteres affiches au compteur */
-			count += result; 
+			/* Add printed characters to count */
+			count += result;
 			i++;
 		}
 		else
 		{
-			/* Vérifie si write dans _putchar a rencontré une erreur d'écriture */
+			/* Check if write in _putchar fails */
 			if (_putchar(format[i]) == -1)
-			{	va_end(args);
+			{
+				va_end(args);
 				return (-1);
 			}
 
-			/* Compte le caractère affiché */
+			/* Count the printed character */
 			count++;
 		}
-		/*Passe au caractère suivant*/
+		/* Move to the next character */
 		i++;
 	}
-	/* termine le parcours des arguments */
+	/* End variable arguments */
 	va_end(args);
 	return (count);
 }

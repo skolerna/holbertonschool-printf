@@ -24,5 +24,6 @@ int (*get_form_funct(char *s))(va_list *);
 
 int _printf(const char *format, ...);
 int _putchar(char c);
+int call_spec(char specifier, va_list *args);
 
 #endif
