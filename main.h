@@ -1,6 +1,8 @@
 #ifndef MAIN_H
 #define MAIN_H
 
+#include <stdarg.h>
+
 /**
  * struct format_conversion - structure for format conversion
  * @format_conversion: conversion format
