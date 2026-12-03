@@ -1,7 +1,5 @@
 #include "main.h"
-#include<stdio.h>
-#include <stdarg.h>
-#include <string.h> /* for string comparator*/
+#include <stdio.h>
 
 /**
 * get_form_funct - allows for selecting the appropriate function
@@ -9,7 +7,7 @@
 * Return: the appropriate function to call
  */
 
-int (*get_form_funct(char *s))(va_list args)
+int (*get_form_funct(char *s))(va_list *)
 {
 	form_t ops[] = {
 		{"c", form_char},
@@ -20,10 +18,14 @@ int (*get_form_funct(char *s))(va_list args)
 
 	int i = 0;
 
-	/* pour avancer dans la liste précédente*/
-	for (; ops[i].format_conversion != NULL ; i++) /* sentielle*/
+	if (s == NULL)
+		return (NULL);
+
+	/* Move to the next item in the list */
+	for (; ops[i].format_conversion != NULL ; i++)
 	{
-		if (strcmp(s, ops[i].format_conversion) == 0) /*fonction de comparaison*/
+		/* s[1] == '\0' to check if s is only one character */
+		if (s[0] == ops[i].format_conversion[0] && s[1] == '\0')
 			return (ops[i].f);
 	}
 	return (NULL);
