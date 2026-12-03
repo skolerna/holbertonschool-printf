@@ -22,9 +22,15 @@ int call_spec(char specifier, va_list *args)
 	/*Find the matching function*/
 	function = get_form_funct(spec);
 
-	/* Check if the function exists */
+	/* Print unknown specifiers as normal characters */
 	if (function == NULL)
-		return (-1);
+	{
+		if (_putchar('%') == -1 || _putchar(specifier) == -1)
+			return (-1);
+
+		/* Return 2 because two characters were printed */
+		return (2);
+	}
 	/* Call the selected function */
 	return (function(args));
 }
