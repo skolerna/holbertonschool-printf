@@ -1,8 +1,6 @@
 #ifndef MAIN_H
 #define MAIN_H
 
-#include <stdarg.h>
-
 /**
  * struct format_conversion - structure for format conversion
  * @format_conversion: conversion format
@@ -14,12 +12,12 @@ typedef struct format_conversion
 	int (*f)(va_list *);
 } form_t;
 
-/* doit récupèrer les arguments dans les parenthèses*/
+/* Get the argument passed to the function*/
 int form_char(va_list *args);
 int form_string(va_list *args);
 int form_percent(va_list *args);
 
-/* Selectionne la fonction correspondant au specificateur */
+/* Select the function matching the specifier */
 int (*get_form_funct(char *s))(va_list *);
 
 int _printf(const char *format, ...);
