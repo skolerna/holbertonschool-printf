@@ -47,3 +47,8 @@ mardi 1er
 	- spec[2] déplacer + pointeur fonction (ajout vérificateur null)
 	- appel fonction
 - main.h avec nouveau proto
+
+jeudi 3
+- supprimer et remplacer strcmp
+- traduction en anglais de tous les fichiers
+- read me en cours et fini
