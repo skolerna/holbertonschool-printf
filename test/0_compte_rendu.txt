@@ -27,7 +27,7 @@ Vendredi 27 aprem :
 - grande avancé sur print_spec
 - explication et discution sur la comparaison de la switch
 
-lundi 30 matin
+lundi 30 matin :
 - ajout de #include <string.h> dans le switch pour la fonction string comparator
 - ajout proto de la switch dans le main.h
 - recherche et ajout sur la fonction printf :
@@ -35,3 +35,15 @@ lundi 30 matin
 		- tableau spécificateur
 		- récupèrer les fonctions via switch
 	- nombre de caractères à imprimer
+
+lundi 30 aprem :
+- finalisation du printf
+	- ajustement pour les fichiers switch main.h et print_spec (ajout d'* pour va_args)
+- résolution d'erreur du compilateur
+
+mardi 1er
+- création de la fonction call_spec car printf était trop grande (betty)
+- réduction encore de printf
+	- spec[2] déplacer + pointeur fonction (ajout vérificateur null)
+	- appel fonction
+- main.h avec nouveau proto
