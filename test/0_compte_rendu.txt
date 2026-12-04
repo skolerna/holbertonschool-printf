@@ -41,14 +41,20 @@ lundi 30 aprem :
 	- ajustement pour les fichiers switch main.h et print_spec (ajout d'* pour va_args)
 - résolution d'erreur du compilateur
 
-mardi 1er
+mardi 1er :
 - création de la fonction call_spec car printf était trop grande (betty)
 - réduction encore de printf
 	- spec[2] déplacer + pointeur fonction (ajout vérificateur null)
 	- appel fonction
 - main.h avec nouveau proto
 
-jeudi 3
+jeudi 3 :
 - supprimer et remplacer strcmp
 - traduction en anglais de tous les fichiers
 - read me en cours et fini
+
+jeudi 3 soir : début tache 1
+- reste condition minimum et read me, tout le reste fait 
+
+vendredi:
+- projet fini

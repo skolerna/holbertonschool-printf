@@ -60,3 +60,60 @@ int form_percent(va_list *args __attribute__((unused)))
 
 	return (1);
 }
+
+/**
+ * recurciv_int - Recurcive function
+ * @n: integer number to print
+ *
+ * Return: number of digits printed, -1 on error
+ */
+int recurciv_int(long n)
+{
+	int count = 0;
+
+	if (n >= 10)
+	{
+		count = recurciv_int(n / 10);
+		if (count == -1)
+			return (-1);
+	}
+
+	if (_putchar('0' + (n % 10)) == -1)
+		return (-1);
+
+	return (count + 1);
+}
+
+
+/**
+ * form_int - Print a integer
+ * @args: unused argument list
+ *
+ * Return: 1 on success, -1 on error
+ */
+int form_int(va_list *args)
+{
+	long n;
+	int count = 0;
+	int recu;
+
+	/* Get the next argument as an int */
+	n = va_arg(*args, int);
+
+	if (n < 0)
+	{
+		if (_putchar('-') == -1)
+			return (-1);
+		n = -n;
+
+
+		count = count + 1;
+	}
+
+	recu = recurciv_int(n);
+	if (recu == -1)
+		return (-1);
+	count += recu;
+
+	return (count);
+}

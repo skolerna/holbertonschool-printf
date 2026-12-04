@@ -18,6 +18,7 @@ typedef struct format_conversion
 int form_char(va_list *args);
 int form_string(va_list *args);
 int form_percent(va_list *args);
+int form_int(va_list *args);
 
 /* Select the function matching the specifier */
 int (*get_form_funct(char *s))(va_list *);
