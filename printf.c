@@ -48,7 +48,7 @@ int _printf(const char *format, ...)
 	int i = 0;
 	int count = 0;
 	int result;
-	va_list args; /* List of variable arguments */
+	va_list args;
 
 	/* Check if format is NULL */
 	/* Return -1 to avoid a segfault */
@@ -79,7 +79,7 @@ int _printf(const char *format, ...)
 				va_end(args);
 				return (-1);
 			}
-			/* Add printed characters to count */
+
 			count += result;
 			i++;
 		}
@@ -92,10 +92,8 @@ int _printf(const char *format, ...)
 				return (-1);
 			}
 
-			/* Count the printed character */
 			count++;
 		}
-		/* Move to the next character */
 		i++;
 	}
 	/* End variable arguments */
