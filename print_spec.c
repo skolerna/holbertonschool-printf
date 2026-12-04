@@ -71,6 +71,7 @@ int recurciv_int(long n)
 {
 	int count = 0;
 
+	/* Recursively print and count the preceding digits */
 	if (n >= 10)
 	{
 		count = recurciv_int(n / 10);
@@ -78,12 +79,13 @@ int recurciv_int(long n)
 			return (-1);
 	}
 
+	/* Print the last digit and check for errors */
 	if (_putchar('0' + (n % 10)) == -1)
 		return (-1);
 
+	/* Add the current digit to the total count */
 	return (count + 1);
 }
-
 
 /**
  * form_int - Print a integer
@@ -100,16 +102,18 @@ int form_int(va_list *args)
 	/* Get the next argument as an int */
 	n = va_arg(*args, int);
 
+	/*to print a negative sign if the number n is negative*/
 	if (n < 0)
 	{
 		if (_putchar('-') == -1)
 			return (-1);
 		n = -n;
 
-
+		/*to count the negative sign*/
 		count = count + 1;
 	}
 
+	/*call of the recurcive function*/
 	recu = recurciv_int(n);
 	if (recu == -1)
 		return (-1);
