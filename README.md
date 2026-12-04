@@ -43,8 +43,10 @@ The prototypes of our functions are declared in `main.h`.
 | `%c` | a character | `_printf("%c", 'A');` |
 | `%s` | a string (`(null)` if the pointer is `NULL`) | `_printf("%s", "Hello");` |
 | `%%` | the `%` character | `_printf("100%%");` |
+| `%d` | a signed decimal integer | `_printf("%d", 42);` |
+| `%i` | a signed decimal integer | `_printf("%i", -42);` |
 
-Next step of the project: `%d` and `%i` (signed integer), not yet implemented in this version. Flags, field width, precision, length modifiers and buffering are not supported.
+Flags, field width, precision, length modifiers and buffering are not supported.
 
 ## File structure
 
@@ -68,7 +70,7 @@ holbertonschool-printf/
 | `main.h` | prototypes and the `form_t` structure |
 | `printf.c` | `_printf()` and `call_spec()` |
 | `switch.c` | `get_form_funct()`, which selects the function matching the specifier |
-| `print_spec.c` | `form_char()`, `form_string()` and `form_percent()` |
+| `print_spec.c` | `form_char()`, `form_string()`, `form_percent()`, `form_int()` and its helper `recurciv_int()` |
 | `_putchar.c` | `_putchar()`, which prints a character with `write()` |
 | `test/` | test files and project report |
 | `README.md` | project documentation |
@@ -92,8 +94,8 @@ This function:
 1. gets the specifier;  
 2. turns it into a string ending with `'\0'`;  
 3. calls `get_form_funct()` to find the matching function;  
-4. checks that the returned function pointer is not `NULL`;  
-5. calls the selected function;  
+4. if the pointer is `NULL` (unknown specifier), prints the `%` and the specifier as they are and returns `2`;  
+5. otherwise calls the selected function;  
 6. returns the number of printed characters, or `-1` on error.
 
 ### `get_form_funct()`
@@ -105,6 +107,8 @@ form_t ops[] = {
 	{"c", form_char},
 	{"s", form_string},
 	{"%", form_percent},
+	{"d", form_int},
+	{"i", form_int},
 	{NULL, NULL}
 };
 ```
@@ -124,6 +128,8 @@ They are located in `print_spec.c`.
 - `form_char()` gets a character with `va_arg()` and prints it with `_putchar()`.  
 - `form_string()` gets a string with `va_arg()` and prints its characters one by one. If the received pointer is `NULL`, it prints `(null)`.  
 - `form_percent()` prints the `%` character without consuming a variadic argument.  
+- `form_int()` gets an `int` with `va_arg()` and stores it in a `long`, so that `INT_MIN` can be negated safely. It prints a `-` sign for a negative number, then the digits.  
+- `recurciv_int()` is the helper of `form_int()`: it prints the digits recursively, from the most significant to the least significant, and returns the number of digits printed.  
 
 Each one returns the number of printed characters, or `-1` on error.
 
@@ -148,8 +154,9 @@ We pass a `va_list *` pointer to the print functions so that they go through the
 
 - `format` is `NULL`;  
 - a `%` stands alone at the end of the string;  
-- no matching specifier is found;  
 - a write with `_putchar()` fails.
+
+An unknown specifier is not an error: `call_spec()` prints the `%` and the following character as they are, and `_printf()` counts 2 printed characters.
 
 ## Compilation
 
@@ -175,6 +182,8 @@ _printf("Bonjour %s !\n", "Holberton");    /* Bonjour Holberton ! */
 _printf("Initiale : %c\n", 'A');            /* Initiale : A */
 _printf("Progression : 100%%\n");           /* Progression : 100% */
 _printf("%s %c %s\n", "Alice", 'B', "Bob"); /* Alice B Bob */
+_printf("Nombre : %d\n", 42);              /* Nombre : 42 */
+_printf("Négatif : %i\n", -762534);        /* Négatif : -762534 */
 ```
 
 &nbsp;
@@ -218,7 +227,7 @@ The first line is printed by `_printf()`. The standard `printf()` is only used h
 
 ## Tests
 
-We tested `_printf()` on several cases: characters and strings, several successive specifiers, several `%%`, empty string, null character `'\0'`, `NULL` pointer for `%s`, `NULL` format, `%` without a specifier, unknown specifier and number of returned characters. Several outputs and return values were compared with those of `printf()`.
+We tested `_printf()` on several cases: characters, strings and integers (positive, negative, zero, `INT_MAX`, `INT_MIN`), several successive specifiers, several `%%`, empty string, null character `'\0'`, `NULL` pointer for `%s`, `NULL` format, `%` without a specifier, unknown specifier and number of returned characters. Several outputs and return values were compared with those of `printf()`. All these tests are validated.
 
 ### Edge cases
 
@@ -230,9 +239,12 @@ We tested `_printf()` on several cases: characters and strings, several successi
 | `_printf("%s", NULL)` | `(null)` | `6` |
 | `_printf("%%%%")` | `%%` | `2` |
 | `_printf("%c", '\0')` | invisible character | `1` |
-| `_printf("%z")` | none | `-1` |
+| `_printf("%d", 0)` | `0` | `1` |
+| `_printf("%i", -42)` | `-42` | `3` |
+| `_printf("%d", INT_MIN)` | `-2147483648` | `11` |
+| `_printf("%z")` | `%z` | `2` |
 
-On an unknown specifier, `_printf()` returns `-1` after writing the text that precedes it, whereas the standard `printf()` copies the `%` and the following character as they are.
+On an unknown specifier, `_printf()` prints the `%` and the following character as they are and returns 2. A `%` alone at the end of the format returns `-1`.
 
 ### Betty
 
@@ -313,8 +325,10 @@ Les prototypes de nos fonctions sont déclarés dans `main.h`.
 | `%c` | un caractère | `_printf("%c", 'A');` |
 | `%s` | une chaîne (`(null)` si le pointeur est `NULL`) | `_printf("%s", "Hello");` |
 | `%%` | le caractère `%` | `_printf("100%%");` |
+| `%d` | un entier signé en base 10 | `_printf("%d", 42);` |
+| `%i` | un entier signé en base 10 | `_printf("%i", -42);` |
 
-Prochaine étape du projet : `%d` et `%i` (entier signé), pas encore implémentés dans cette version. Les drapeaux, la largeur, la précision, les modificateurs de longueur et la mise en tampon ne sont pas pris en charge.
+Les drapeaux, la largeur, la précision, les modificateurs de longueur et la mise en tampon ne sont pas pris en charge.
 
 ## Organisation des fichiers
 
@@ -338,7 +352,7 @@ holbertonschool-printf/
 | `main.h` | prototypes et structure `form_t` |
 | `printf.c` | `_printf()` et `call_spec()` |
 | `switch.c` | `get_form_funct()`, qui sélectionne la fonction correspondant au spécificateur |
-| `print_spec.c` | `form_char()`, `form_string()` et `form_percent()` |
+| `print_spec.c` | `form_char()`, `form_string()`, `form_percent()`, `form_int()` et sa fonction auxiliaire `recurciv_int()` |
 | `_putchar.c` | `_putchar()`, qui affiche un caractère avec `write()` |
 | `test/` | fichiers de test et compte rendu du projet |
 | `README.md` | documentation du projet |
@@ -362,8 +376,8 @@ Cette fonction :
 1. récupère le spécificateur ;  
 2. le transforme en chaîne terminée par `'\0'` ;  
 3. appelle `get_form_funct()` pour trouver la fonction correspondante ;  
-4. vérifie que le pointeur de fonction retourné n'est pas `NULL` ;  
-5. appelle la fonction sélectionnée ;  
+4. si le pointeur est `NULL` (spécificateur inconnu), affiche le `%` et le spécificateur tels quels et retourne `2` ;  
+5. sinon appelle la fonction sélectionnée ;  
 6. retourne le nombre de caractères affichés, ou `-1` en cas d'erreur.
 
 ### `get_form_funct()`
@@ -375,6 +389,8 @@ form_t ops[] = {
 	{"c", form_char},
 	{"s", form_string},
 	{"%", form_percent},
+	{"d", form_int},
+	{"i", form_int},
 	{NULL, NULL}
 };
 ```
@@ -394,6 +410,8 @@ Elles se trouvent dans `print_spec.c`.
 - `form_char()` récupère un caractère avec `va_arg()` et l'affiche avec `_putchar()`.  
 - `form_string()` récupère une chaîne avec `va_arg()` et affiche ses caractères un par un. Si le pointeur reçu est `NULL`, elle affiche `(null)`.  
 - `form_percent()` affiche le caractère `%` sans consommer d'argument variadique.
+- `form_int()` récupère un `int` avec `va_arg()` et le range dans un `long`, ce qui permet de passer `INT_MIN` en positif sans dépassement. Elle affiche un signe `-` si le nombre est négatif, puis les chiffres.  
+- `recurciv_int()` est la fonction auxiliaire de `form_int()` : elle affiche les chiffres de façon récursive, du plus significatif au moins significatif, et retourne le nombre de chiffres affichés.  
 
 Chacune retourne le nombre de caractères affichés, ou `-1` en cas d'erreur.
 
@@ -418,8 +436,9 @@ Nous transmettons un pointeur `va_list *` aux fonctions d'affichage afin qu'elle
 
 - `format` vaut `NULL` ;  
 - un `%` se trouve seul à la fin de la chaîne ;  
-- aucun spécificateur correspondant n'est trouvé ;  
 - une écriture avec `_putchar()` échoue.
+
+Un spécificateur inconnu n'est pas une erreur : `call_spec()` affiche le `%` et le caractère suivant tels quels, et `_printf()` compte 2 caractères affichés.
 
 ## Compilation
 
@@ -445,6 +464,8 @@ _printf("Bonjour %s !\n", "Holberton");    /* Bonjour Holberton ! */
 _printf("Initiale : %c\n", 'A');            /* Initiale : A */
 _printf("Progression : 100%%\n");           /* Progression : 100% */
 _printf("%s %c %s\n", "Alice", 'B', "Bob"); /* Alice B Bob */
+_printf("Nombre : %d\n", 42);              /* Nombre : 42 */
+_printf("Négatif : %i\n", -762534);        /* Négatif : -762534 */
 ```
 
 &nbsp;
@@ -488,7 +509,7 @@ La première ligne est produite par `_printf()`. Le `printf()` standard n'est ut
 
 ## Tests
 
-Nous avons testé `_printf()` sur plusieurs cas : caractères et chaînes, plusieurs spécificateurs successifs, plusieurs `%%`, chaîne vide, caractère nul `'\0'`, pointeur `NULL` pour `%s`, format `NULL`, `%` sans spécificateur, spécificateur inconnu et nombre de caractères retournés. Plusieurs affichages et valeurs de retour ont été comparés à ceux de `printf()`.
+Nous avons testé `_printf()` sur plusieurs cas : caractères, chaînes et entiers (positif, négatif, zéro, `INT_MAX`, `INT_MIN`), plusieurs spécificateurs successifs, plusieurs `%%`, chaîne vide, caractère nul `'\0'`, pointeur `NULL` pour `%s`, format `NULL`, `%` sans spécificateur, spécificateur inconnu et nombre de caractères retournés. Plusieurs affichages et valeurs de retour ont été comparés à ceux de `printf()`. Tous ces tests sont validés.
 
 ### Cas particuliers
 
@@ -500,9 +521,12 @@ Nous avons testé `_printf()` sur plusieurs cas : caractères et chaînes, plusi
 | `_printf("%s", NULL)` | `(null)` | `6` |
 | `_printf("%%%%")` | `%%` | `2` |
 | `_printf("%c", '\0')` | caractère non visible | `1` |
-| `_printf("%z")` | aucun | `-1` |
+| `_printf("%d", 0)` | `0` | `1` |
+| `_printf("%i", -42)` | `-42` | `3` |
+| `_printf("%d", INT_MIN)` | `-2147483648` | `11` |
+| `_printf("%z")` | `%z` | `2` |
 
-Devant un spécificateur inconnu, `_printf()` retourne `-1` après avoir écrit le texte qui précède, alors que le `printf()` standard recopie le `%` et le caractère suivant tels quels.
+Devant un spécificateur inconnu, `_printf()` affiche le `%` et le caractère suivant tels quels et retourne 2. Un `%` seul en fin de format retourne `-1`.
 
 ### Betty
 
