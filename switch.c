@@ -13,6 +13,8 @@ int (*get_form_funct(char *s))(va_list *)
 		{"c", form_char},
 		{"s", form_string},
 		{"%", form_percent},
+		{"d", form_int},
+		{"i", form_int},
 		{NULL, NULL}
 	};
 
