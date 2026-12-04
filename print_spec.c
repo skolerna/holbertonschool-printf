@@ -88,10 +88,10 @@ int recurciv_int(long n)
 }
 
 /**
- * form_int - Print a integer
- * @args: unused argument list
+ * form_int - Print an integer
+ * @args: list of arguments
  *
- * Return: 1 on success, -1 on error
+ * Return: number of printed characters, or -1 on error
  */
 int form_int(va_list *args)
 {
